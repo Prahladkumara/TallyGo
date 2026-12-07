@@ -8,10 +8,11 @@ import Modal from "@/components/Modal";
 import AddExpenseForm from "@/components/AddExpenseForm";
 import ExpenseList from "@/components/ExpenseList";
 import BalancesView from "@/components/BalancesView";
+import CalculationView from "@/components/CalculationView";
 import SettleUpView from "@/components/SettleUpView";
 import { calculateSettlements } from "@/lib/settlements";
 import { useTrips } from "@/context/TripContext";
-const TABS = [{ id: "expenses", label: "Expenses" }, { id: "balances", label: "Balances" }, { id: "settle", label: "Settle Up" }];
+const TABS = [{ id: "expenses", label: "Expenses" }, { id: "balances", label: "Balances" }, { id: "calculation", label: "Calculation" }, { id: "settle", label: "Settle Up" }];
 export default function TripPage() {
   const { id } = useParams();
   const { getTrip, setTripActive } = useTrips();
@@ -76,9 +77,10 @@ export default function TripPage() {
       <section className="mt-6">
         {tab === "expenses" && <ExpenseList expenses={expenses} currency={trip.currency} onDeleted={loadTrip} />}
         {tab === "balances" && <BalancesView balances={settlement.balances} currency={trip.currency} />}
+        {tab === "calculation" && <CalculationView expenses={expenses} members={trip.members} currency={trip.currency} />}
         {tab === "settle" && <SettleUpView settlements={settlement.settlements} currency={trip.currency} />}
       </section>
-      <button onClick={() => setAddOpen(true)} className="fixed bottom-24 right-4 z-40 flex items-center gap-2 rounded-full bg-emerald-600 px-5 py-3.5 font-bold text-white shadow-lg transition hover:bg-emerald-700 sm:bottom-8"><Plus className="h-5 w-5" />Add Expense</button>
+      <button onClick={() => setAddOpen(true)} className="fixed bottom-24 right-4 z-40 flex items-center gap-2 rounded-full bg-emerald-600 px-5 py-3.5 font-bold text-white shadow-lg transition hover:bg-emerald-700"><Plus className="h-5 w-5" />Add Expense</button>
       <Modal open={addOpen} onClose={() => setAddOpen(false)} title="Add Expense"><AddExpenseForm trip={trip} onCreated={() => { setAddOpen(false); loadTrip(); }} /></Modal>
     </main>
   );

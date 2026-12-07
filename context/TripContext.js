@@ -5,6 +5,7 @@ import {
   createExpense as saveExpense,
   createTrip as saveTrip,
   deleteExpense as removeExpense,
+  deleteTrip as removeTrip,
   getTrip as readTrip,
   getTrips,
   setTripActive as updateTripActive,
@@ -51,6 +52,11 @@ export function TripProvider({ children }) {
     refreshTrips();
   }, [refreshTrips]);
 
+  const deleteTrip = useCallback((tripId) => {
+    removeTrip(tripId);
+    refreshTrips();
+  }, [refreshTrips]);
+
   const setTripActive = useCallback((tripId, isActive) => {
     const trip = updateTripActive(tripId, isActive);
     refreshTrips();
@@ -67,8 +73,9 @@ export function TripProvider({ children }) {
     getTrip: readTrip,
     createExpense,
     deleteExpense,
+    deleteTrip,
     setTripActive,
-  }), [trips, loadingTrips, error, refreshTrips, createTrip, createExpense, deleteExpense, setTripActive]);
+  }), [trips, loadingTrips, error, refreshTrips, createTrip, createExpense, deleteExpense, deleteTrip, setTripActive]);
 
   return <TripContext.Provider value={value}>{children}</TripContext.Provider>;
 }
