@@ -12,7 +12,8 @@ Features: trips, members, equal/exact/percentage expense splits, balances, minim
 
 ## Contributor
 
-- Prahlad Kumar
+- Prahlad Kumar A
+- Dhruva S Shetty
 
 Milestone 1 planning and evidence:
 
