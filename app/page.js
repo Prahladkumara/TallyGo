@@ -1,13 +1,33 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Plus, Users, Wallet, ArrowRight } from "lucide-react";
+import { Plus, Users, Wallet, ArrowRight, Trash2, Loader2 } from "lucide-react";
 import Modal from "@/components/Modal";
 import CreateTripForm from "@/components/CreateTripForm";
+import AddExpenseForm from "@/components/AddExpenseForm";
 import { useTrips } from "@/context/TripContext";
 export default function HomePage() {
-  const { trips, loadingTrips, error, refreshTrips } = useTrips();
+  const { trips, activeTrip, loadingTrips, error, refreshTrips, deleteTrip } = useTrips();
   const [createOpen, setCreateOpen] = useState(false);
+  const [quickAddOpen, setQuickAddOpen] = useState(false);
+  const [deletingId, setDeletingId] = useState(null);
+  useEffect(() => {
+    const openAddExpense = (event) => {
+      if (event.detail?.tripId === activeTrip?._id) setQuickAddOpen(true);
+    };
+    window.addEventListener("trekledger:open-add-expense", openAddExpense);
+    return () => window.removeEventListener("trekledger:open-add-expense", openAddExpense);
+  }, [activeTrip]);
+  const removeTrip = (id) => {
+    try {
+      setDeletingId(id);
+      deleteTrip(id);
+    } catch (deleteError) {
+      alert(deleteError.message);
+    } finally {
+      setDeletingId(null);
+    }
+  };
   return (
     <main className="mx-auto max-w-5xl px-4 py-8">
       <header className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
@@ -25,17 +45,31 @@ export default function HomePage() {
       ) : !error ? (
         <div className="grid gap-4 sm:grid-cols-2">
           {trips.map((trip) => (
-            <Link key={trip._id} href={`/trips/${trip._id}`} className="card group transition hover:border-emerald-300 hover:shadow-md">
-              <div className="flex items-start justify-between gap-3">
-                <div className="min-w-0"><h2 className="truncate font-bold">{trip.title}</h2><p className="mt-1 flex items-center gap-1 text-xs text-zinc-500"><Users className="h-3.5 w-3.5" />{trip.members.length} members · {trip.currency}</p></div>
-                {trip.isActive && <span className="rounded-full bg-emerald-100 px-2 py-1 text-xs font-bold text-emerald-700">Active</span>}
+            <article key={trip._id} className="card group transition hover:border-emerald-300 hover:shadow-md">
+              <Link href={`/trips/${trip._id}`} className="block">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0"><h2 className="truncate font-bold">{trip.title}</h2><p className="mt-1 flex items-center gap-1 text-xs text-zinc-500"><Users className="h-3.5 w-3.5" />{trip.members.length} members · {trip.currency}</p></div>
+                  {trip.isActive && <span className="rounded-full bg-emerald-100 px-2 py-1 text-xs font-bold text-emerald-700">Active</span>}
+                </div>
+              </Link>
+              <div className="mt-4 flex items-center justify-between">
+                <Link href={`/trips/${trip._id}`} className="flex items-center gap-2 text-sm font-semibold text-emerald-700">Open dashboard<ArrowRight className="h-4 w-4 transition group-hover:translate-x-1" /></Link>
+                <button
+                  type="button"
+                  onClick={() => removeTrip(trip._id)}
+                  disabled={deletingId === trip._id}
+                  className="inline-flex items-center gap-1 text-xs font-semibold text-rose-600 hover:text-rose-700"
+                >
+                  {deletingId === trip._id ? <Loader2 className="h-3 w-3 animate-spin" /> : <Trash2 className="h-3 w-3" />}
+                  Delete
+                </button>
               </div>
-              <div className="mt-4 flex items-center justify-between text-sm font-semibold text-emerald-700">Open dashboard<ArrowRight className="h-4 w-4 transition group-hover:translate-x-1" /></div>
-            </Link>
+            </article>
           ))}
         </div>
       ) : null}
       <Modal open={createOpen} onClose={() => setCreateOpen(false)} title="Create New Trip"><CreateTripForm onCreated={() => { setCreateOpen(false); refreshTrips(); }} /></Modal>
+      {activeTrip && <Modal open={quickAddOpen} onClose={() => setQuickAddOpen(false)} title="Add Expense"><AddExpenseForm trip={activeTrip} onCreated={() => { setQuickAddOpen(false); refreshTrips(); }} /></Modal>}
     </main>
   );
 }
