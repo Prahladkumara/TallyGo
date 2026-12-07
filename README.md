@@ -10,9 +10,10 @@ Trip and expense data is saved in this browser's local storage; it is not shared
 
 Features: trips, members, equal/exact/percentage expense splits, balances, minimum-transfer settlement engine, active-trip HUD, and browser notifications.
 
-## Contributor
+## Contributors
 
-- Prahlad Kumar
+- Prahlad Kumar A
+- Dhruva S Shetty
 
 Milestone 1 planning and evidence:
 
