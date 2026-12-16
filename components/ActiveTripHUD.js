@@ -3,6 +3,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Plus, Wallet } from "lucide-react";
 import { useTrips } from "@/context/TripContext";
+import ChatAssistant from "@/components/ChatAssistant";
 export default function ActiveTripHUD({ children }) {
   const { activeTrip } = useTrips();
   const pathname = usePathname();
@@ -10,6 +11,7 @@ export default function ActiveTripHUD({ children }) {
   return (
     <div className="min-h-screen pb-24">
       {children}
+      <ChatAssistant />
       {activeTrip && (
         <div className="fixed inset-x-0 bottom-0 z-40 border-t border-zinc-200 bg-white/95 px-4 py-3 backdrop-blur">
           <div className="mx-auto flex max-w-5xl items-center justify-between gap-3">
