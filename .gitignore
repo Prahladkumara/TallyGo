@@ -13,6 +13,7 @@
 /coverage/
 
 # Environment files
+/.env.local
 .env*
 !.env.example
 

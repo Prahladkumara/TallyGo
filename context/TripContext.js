@@ -10,58 +10,73 @@ import {
   getTrips,
   setTripActive as updateTripActive,
 } from "@/lib/trip-storage";
+import { useAuth } from "@/context/AuthContext";
 
 const TripContext = createContext(null);
 
 export function TripProvider({ children }) {
+  const { user } = useAuth();
   const [trips, setTrips] = useState([]);
-  const [loadingTrips, setLoadingTrips] = useState(true);
+  const [loadingTrips, setLoadingTrips] = useState(false);
   const [error, setError] = useState("");
 
   const refreshTrips = useCallback(() => {
+    if (!user?.uid) {
+      setTrips([]);
+      setLoadingTrips(false);
+      setError("");
+      return;
+    }
+    setLoadingTrips(true);
     try {
-      setTrips(getTrips());
+      setTrips(getTrips(user.uid));
       setError("");
     } catch (loadError) {
       setError(loadError.message);
     } finally {
       setLoadingTrips(false);
     }
-  }, []);
+  }, [user?.uid]);
 
   useEffect(() => {
+    if (!user?.uid) {
+      refreshTrips();
+      return undefined;
+    }
     refreshTrips();
     window.addEventListener("storage", refreshTrips);
     return () => window.removeEventListener("storage", refreshTrips);
-  }, [refreshTrips]);
+  }, [refreshTrips, user?.uid]);
 
   const createTrip = useCallback((input) => {
-    const trip = saveTrip(input);
+    const trip = saveTrip(input, user?.uid);
     refreshTrips();
     return trip;
-  }, [refreshTrips]);
+  }, [refreshTrips, user?.uid]);
 
   const createExpense = useCallback((tripId, input) => {
-    const expense = saveExpense(tripId, input);
+    const expense = saveExpense(tripId, input, user?.uid);
     refreshTrips();
     return expense;
-  }, [refreshTrips]);
+  }, [refreshTrips, user?.uid]);
 
   const deleteExpense = useCallback((expenseId) => {
-    removeExpense(expenseId);
+    removeExpense(expenseId, user?.uid);
     refreshTrips();
-  }, [refreshTrips]);
+  }, [refreshTrips, user?.uid]);
 
   const deleteTrip = useCallback((tripId) => {
-    removeTrip(tripId);
+    removeTrip(tripId, user?.uid);
     refreshTrips();
-  }, [refreshTrips]);
+  }, [refreshTrips, user?.uid]);
 
   const setTripActive = useCallback((tripId, isActive) => {
-    const trip = updateTripActive(tripId, isActive);
+    const trip = updateTripActive(tripId, isActive, user?.uid);
     refreshTrips();
     return trip;
-  }, [refreshTrips]);
+  }, [refreshTrips, user?.uid]);
+
+  const getTrip = useCallback((tripId) => readTrip(tripId, user?.uid), [user?.uid]);
 
   const value = useMemo(() => ({
     trips,
@@ -70,12 +85,12 @@ export function TripProvider({ children }) {
     error,
     refreshTrips,
     createTrip,
-    getTrip: readTrip,
+    getTrip,
     createExpense,
     deleteExpense,
     deleteTrip,
     setTripActive,
-  }), [trips, loadingTrips, error, refreshTrips, createTrip, createExpense, deleteExpense, deleteTrip, setTripActive]);
+  }), [trips, loadingTrips, error, refreshTrips, createTrip, getTrip, createExpense, deleteExpense, deleteTrip, setTripActive]);
 
   return <TripContext.Provider value={value}>{children}</TripContext.Provider>;
 }
