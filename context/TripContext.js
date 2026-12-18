@@ -8,6 +8,7 @@ import {
   deleteTrip as removeTrip,
   getTrip as readTrip,
   getTrips,
+  subscribeTrips,
   setTripActive as updateTripActive,
 } from "@/lib/trip-storage";
 
@@ -18,9 +19,9 @@ export function TripProvider({ children }) {
   const [loadingTrips, setLoadingTrips] = useState(true);
   const [error, setError] = useState("");
 
-  const refreshTrips = useCallback(() => {
+  const refreshTrips = useCallback(async () => {
     try {
-      setTrips(getTrips());
+      setTrips(await getTrips());
       setError("");
     } catch (loadError) {
       setError(loadError.message);
@@ -30,36 +31,47 @@ export function TripProvider({ children }) {
   }, []);
 
   useEffect(() => {
-    refreshTrips();
-    window.addEventListener("storage", refreshTrips);
-    return () => window.removeEventListener("storage", refreshTrips);
-  }, [refreshTrips]);
+    return subscribeTrips((updatedTrips) => {
+      setTrips(updatedTrips
+        .map(({ expenses, ...trip }) => ({
+          ...trip,
+          expenseCount: expenses.length,
+          totalSpent: Math.round((expenses.reduce((total, expense) => total + expense.totalAmount, 0) + Number.EPSILON) * 100) / 100,
+        }))
+        .sort((a, b) => b.createdAt.localeCompare(a.createdAt)));
+      setError("");
+      setLoadingTrips(false);
+    }, (loadError) => {
+      setError(loadError.message);
+      setLoadingTrips(false);
+    });
+  }, []);
 
-  const createTrip = useCallback((input) => {
-    const trip = saveTrip(input);
-    refreshTrips();
+  const createTrip = useCallback(async (input) => {
+    const trip = await saveTrip(input);
+    await refreshTrips();
     return trip;
   }, [refreshTrips]);
 
-  const createExpense = useCallback((tripId, input) => {
-    const expense = saveExpense(tripId, input);
-    refreshTrips();
+  const createExpense = useCallback(async (tripId, input) => {
+    const expense = await saveExpense(tripId, input);
+    await refreshTrips();
     return expense;
   }, [refreshTrips]);
 
-  const deleteExpense = useCallback((expenseId) => {
-    removeExpense(expenseId);
-    refreshTrips();
+  const deleteExpense = useCallback(async (expenseId) => {
+    await removeExpense(expenseId);
+    await refreshTrips();
   }, [refreshTrips]);
 
-  const deleteTrip = useCallback((tripId) => {
-    removeTrip(tripId);
-    refreshTrips();
+  const deleteTrip = useCallback(async (tripId) => {
+    await removeTrip(tripId);
+    await refreshTrips();
   }, [refreshTrips]);
 
-  const setTripActive = useCallback((tripId, isActive) => {
-    const trip = updateTripActive(tripId, isActive);
-    refreshTrips();
+  const setTripActive = useCallback(async (tripId, isActive) => {
+    const trip = await updateTripActive(tripId, isActive);
+    await refreshTrips();
     return trip;
   }, [refreshTrips]);
 

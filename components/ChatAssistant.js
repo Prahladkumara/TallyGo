@@ -1,14 +1,19 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { usePathname } from "next/navigation";
 import { Bot, Loader2, MessageCircle, Send, X } from "lucide-react";
+import { useTrips } from "@/context/TripContext";
+import { calculateSettlements } from "@/lib/settlements";
 
 const WELCOME_MESSAGE = {
   role: "assistant",
-  text: "Hi! I’m your TallyGo assistant. Ask me about splitting expenses, balances, or settling up.",
+  text: "Hi! I’m your TallyGo assistant. Ask me about your trip expenses, balances, or settling up.",
 };
 
 export default function ChatAssistant() {
+  const { trips, activeTrip, getTrip } = useTrips();
+  const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [messages, setMessages] = useState([WELCOME_MESSAGE]);
   const [input, setInput] = useState("");
@@ -32,10 +37,34 @@ export default function ChatAssistant() {
     setLoading(true);
 
     try {
+      const tripPageMatch = pathname.match(/^\/trips\/([^/]+)/);
+      const tripId = tripPageMatch ? decodeURIComponent(tripPageMatch[1]) : activeTrip?._id;
+      const tripData = tripId ? await getTrip(tripId) : null;
+      const settlement = tripData
+        ? calculateSettlements(tripData.expenses, tripData.trip.members)
+        : null;
+      const tripContext = {
+        savedTrips: trips.map(({ _id, title, currency, members, isActive }) => ({
+          id: _id,
+          title,
+          currency,
+          members,
+          isActive,
+        })),
+        selectedTrip: tripData
+          ? {
+              ...tripData.trip,
+              expenses: tripData.expenses,
+              totalSpent: tripData.expenses.reduce((total, expense) => total + expense.totalAmount, 0),
+              balances: settlement.balances,
+              settlements: settlement.settlements,
+            }
+          : null,
+      };
       const response = await fetch("/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ messages: nextMessages }),
+        body: JSON.stringify({ messages: nextMessages, tripContext }),
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || "The assistant couldn’t reply.");
@@ -62,7 +91,7 @@ export default function ChatAssistant() {
               <Bot className="h-5 w-5" />
               <div>
                 <h2 className="text-sm font-bold">TallyGo Assistant</h2>
-                <p className="text-xs text-emerald-100">Here to help with your questions</p>
+                <p className="text-xs text-emerald-100">Trip-aware help · details sent to Gemini</p>
               </div>
             </div>
             <button

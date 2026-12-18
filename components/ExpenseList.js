@@ -8,8 +8,8 @@ export default function ExpenseList({ expenses, currency, onDeleted }) {
   const remove = async (id) => {
     try {
       setDeletingId(id);
-      deleteExpense(id);
-      onDeleted();
+      await deleteExpense(id);
+      await onDeleted();
     } catch (error) { alert(error.message); } finally { setDeletingId(null); }
   };
   if (!expenses.length) return <div className="card text-center"><Receipt className="mx-auto mb-3 h-8 w-8 text-zinc-400" /><h3 className="font-bold">No expenses yet</h3><p className="text-sm text-zinc-500">Add the first group expense.</p></div>;

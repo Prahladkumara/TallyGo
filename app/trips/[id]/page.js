@@ -12,6 +12,7 @@ import CalculationView from "@/components/CalculationView";
 import SettleUpView from "@/components/SettleUpView";
 import { calculateSettlements } from "@/lib/settlements";
 import { useTrips } from "@/context/TripContext";
+import { subscribeTrip } from "@/lib/trip-storage";
 const TABS = [{ id: "expenses", label: "Expenses" }, { id: "balances", label: "Balances" }, { id: "calculation", label: "Calculation" }, { id: "settle", label: "Settle Up" }];
 export default function TripPage() {
   const { id } = useParams();
@@ -26,12 +27,21 @@ export default function TripPage() {
   const loadTrip = useCallback(async () => {
     try {
       setLoading(true);
-      const data = getTrip(id);
+      const data = await getTrip(id);
       setTrip(data.trip); setExpenses(data.expenses); setError("");
       if (data.trip.isActive) requestNotification(data.trip.title);
     } catch (err) { setError(err.message); } finally { setLoading(false); }
   }, [id]);
   useEffect(() => { loadTrip(); }, [loadTrip]);
+  useEffect(() => subscribeTrip(id, (data) => {
+    setTrip(data.trip);
+    setExpenses(data.expenses);
+    setError("");
+    setLoading(false);
+  }, (loadError) => {
+    setError(loadError.message);
+    setLoading(false);
+  }), [id]);
   useEffect(() => {
     const openModal = (event) => { if (event.detail?.tripId === id) setAddOpen(true); };
     window.addEventListener("trekledger:open-add-expense", openModal);
@@ -49,7 +59,7 @@ export default function TripPage() {
     try {
       setToggling(true);
       const next = !trip.isActive;
-      const updatedTrip = setTripActive(id, next);
+      const updatedTrip = await setTripActive(id, next);
       setTrip(updatedTrip);
       if (next) await requestNotification(updatedTrip.title);
     } catch (err) { setError(err.message); } finally { setToggling(false); }

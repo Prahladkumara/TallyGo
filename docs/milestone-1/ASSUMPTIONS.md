@@ -9,8 +9,9 @@ TallyGo helps a small travel group record shared trip expenses, understand each 
 ## Users and operating assumptions
 
 - The first release is a single-user prototype; authentication and shared collaboration are out of scope.
-- The app runs in a modern browser and stores trips and expenses in that browser's `localStorage`.
-- Data is isolated to the browser profile and device. It is not backed up, synchronized, or shared with teammates.
+- The app runs in a modern browser and stores trips and expenses in Firebase Realtime Database.
+- Existing trips in browser `localStorage` are migrated once if the Firebase database is empty.
+- Firebase Authentication and per-user access control are not configured in this milestone; database rules must be configured separately.
 - Users can create multiple trips, add named members, record expenses, and choose equal, exact-amount, or percentage splits.
 - One trip can be marked active at a time. The active trip is surfaced in the shared HUD for quick expense entry.
 - Supported currencies initially include INR, USD, EUR, and GBP. Conversion between currencies is out of scope.
@@ -20,14 +21,14 @@ TallyGo helps a small travel group record shared trip expenses, understand each 
 ## Milestone 1 scope
 
 1. Establish the responsive trip-list and trip-detail screens.
-2. Create and persist trips and expenses locally.
+2. Create and persist trips and expenses in Firebase Realtime Database.
 3. Calculate member balances and suggested settlements.
 4. Centralize shared trip state with React Context API.
 5. Document product assumptions, architecture, design, and acceptance evidence.
 
 ## Out of scope
 
-- Login, authorization, cloud database, cross-device synchronization, and real-time collaboration.
+- Login, authorization, payment processing, receipts/OCR, currency conversion, and export.
 - Payment processing, receipts/OCR, currency conversion, and export.
 - Editing or deleting trips and changing member rosters after trip creation.
 - Production analytics, deployment, and automated email/push delivery.
@@ -51,7 +52,6 @@ TallyGo helps a small travel group record shared trip expenses, understand each 
 
 ## Risks to revisit
 
-- `localStorage` can be cleared or unavailable, and it has a small storage limit.
+- Firebase access depends on correctly configured Realtime Database security rules.
 - Data has no recovery path until an export/backup feature is implemented.
-- Team members cannot see the same trip without a future shared backend.
 - Browser notifications require user permission and support.
