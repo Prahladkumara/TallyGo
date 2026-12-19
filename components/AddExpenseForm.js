@@ -28,7 +28,8 @@ export default function AddExpenseForm({ trip, onCreated }) {
       const payload = { description, totalAmount: total, paidBy, splitType };
       if (splitType === "EQUAL") payload.selectedMembers = selected;
       else payload.splits = trip.members.map((member) => ({ member, amountOwed: Number(exact[member] || 0), percentage: Number(percentages[member] || 0) }));
-      onCreated(createExpense(trip._id, payload));
+      await createExpense(trip._id, payload);
+      onCreated();
     } catch (err) { setError(err.message); } finally { setLoading(false); }
   };
   return (

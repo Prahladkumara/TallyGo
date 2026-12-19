@@ -1,5 +1,5 @@
 "use client";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
 import { ArrowLeft, Loader2, Plus, ToggleLeft, ToggleRight } from "lucide-react";
@@ -15,7 +15,7 @@ import { useTrips } from "@/context/TripContext";
 const TABS = [{ id: "expenses", label: "Expenses" }, { id: "balances", label: "Balances" }, { id: "calculation", label: "Calculation" }, { id: "settle", label: "Settle Up" }];
 export default function TripPage() {
   const { id } = useParams();
-  const { getTrip, setTripActive } = useTrips();
+  const { getTrip, subscribeTrip, setTripActive } = useTrips();
   const [trip, setTrip] = useState(null);
   const [expenses, setExpenses] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -23,15 +23,33 @@ export default function TripPage() {
   const [tab, setTab] = useState("expenses");
   const [addOpen, setAddOpen] = useState(false);
   const [toggling, setToggling] = useState(false);
+  const previousTrip = useRef(null);
   const loadTrip = useCallback(async () => {
     try {
-      setLoading(true);
-      const data = getTrip(id);
-      setTrip(data.trip); setExpenses(data.expenses); setError("");
-      if (data.trip.isActive) requestNotification(data.trip.title);
-    } catch (err) { setError(err.message); } finally { setLoading(false); }
-  }, [id]);
-  useEffect(() => { loadTrip(); }, [loadTrip]);
+      const data = await getTrip(id);
+      setTrip(data.trip);
+      setExpenses(data.expenses);
+      setError("");
+    } catch (err) {
+      setError(err.message);
+    }
+  }, [getTrip, id]);
+  useEffect(() => {
+    setLoading(true);
+    previousTrip.current = null;
+    return subscribeTrip(id, (data) => {
+      if (!previousTrip.current && data.trip.isActive) requestNotification(data.trip.title);
+      previousTrip.current = data.trip;
+      setTrip(data.trip);
+      setExpenses(data.expenses);
+      setError("");
+      setLoading(false);
+    }, (loadError) => {
+      setTrip(null);
+      setError(loadError.message);
+      setLoading(false);
+    });
+  }, [id, subscribeTrip]);
   useEffect(() => {
     const openModal = (event) => { if (event.detail?.tripId === id) setAddOpen(true); };
     window.addEventListener("trekledger:open-add-expense", openModal);
@@ -49,7 +67,7 @@ export default function TripPage() {
     try {
       setToggling(true);
       const next = !trip.isActive;
-      const updatedTrip = setTripActive(id, next);
+      const updatedTrip = await setTripActive(id, next);
       setTrip(updatedTrip);
       if (next) await requestNotification(updatedTrip.title);
     } catch (err) { setError(err.message); } finally { setToggling(false); }
