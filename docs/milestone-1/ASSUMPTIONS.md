@@ -1,4 +1,4 @@
-# Milestone 1 — Assumptions
+# Milestone 1 
 
 Status: working assumptions for team review
 
@@ -8,7 +8,7 @@ TallyGo helps a small travel group record shared trip expenses, understand each 
 
 ## Users and operating assumptions
 
-- The first release is a single-user prototype; authentication and shared collaboration are out of scope.
+- The first release is a single-user prototype.
 - The app runs in a modern browser and stores trips and expenses in that browser's `localStorage`.
 - Data is isolated to the browser profile and device. It is not backed up, synchronized, or shared with teammates.
 - Users can create multiple trips, add named members, record expenses, and choose equal, exact-amount, or percentage splits.
@@ -25,7 +25,7 @@ TallyGo helps a small travel group record shared trip expenses, understand each 
 4. Centralize shared trip state with React Context API.
 5. Document product assumptions, architecture, design, and acceptance evidence.
 
-## Out of scope
+## Out of scope for Milestone 1
 
 - Login, authorization, cloud database, cross-device synchronization, and real-time collaboration.
 - Payment processing, receipts/OCR, currency conversion, and export.
