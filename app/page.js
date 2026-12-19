@@ -18,10 +18,10 @@ export default function HomePage() {
     window.addEventListener("trekledger:open-add-expense", openAddExpense);
     return () => window.removeEventListener("trekledger:open-add-expense", openAddExpense);
   }, [activeTrip]);
-  const removeTrip = (id) => {
+  const removeTrip = async (id) => {
     try {
       setDeletingId(id);
-      deleteTrip(id);
+      await deleteTrip(id);
     } catch (deleteError) {
       alert(deleteError.message);
     } finally {
