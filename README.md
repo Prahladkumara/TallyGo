@@ -1,89 +1,85 @@
-TallyGo – Smart Group Expense & Trip Management
+# TallyGo
 
-TallyGo is a full-stack, AI-enabled group trip and expense management application designed to simplify shared travel expenses. It helps users manage trips, track group spending, split expenses, calculate balances, and find the minimum number of transactions required to settle debts.
+Full-Stack Group Expense and Trip Management Application
 
-Built as part of Tech Sprint 2.0, TallyGo extends the original Tech Week Sprint project into a complete application with Firebase integration, real-time data synchronization, public REST API integration, and an AI-powered chatbot.
+TallyGo is a full-stack application for managing group trips, tracking shared expenses, calculating individual balances, and generating optimized settlements. It integrates Firebase for authentication and real-time data persistence, a public REST API for external data, and Google Gemini with LangChain for AI assistance.
 
- Features
+Tech Stack
 
-1. Trip Management
+- Frontend: Next.js, TypeScript, Tailwind CSS
+- State Management: React Context API
+- Authentication: Firebase Authentication
+- Database: Firebase Realtime Database
+- AI Integration: Google Gemini API, LangChain
+- External Data: Public REST API
+- Version Control: Git, GitHub
+- Deployment: Render
 
-- Create and manage group trips.
-- Add and manage trip members.
-- Track trip-related expenses.
-- View active trip information through the Active Trip HUD.
+Core Features
 
-2. Expense Management
+1. Authentication
 
-- Add, edit, and delete expenses.
-- Support for three expense-splitting methods:
-  - Equal Split
-  - Exact Amount Split
-  - Percentage Split
-- Track individual contributions and outstanding balances.
+- Email/Password authentication.
+- Google OAuth sign-in.
+- Protected routes and logout.
+- Centralized authentication state using React Context.
+- Firebase authentication state persistence.
 
-3. Smart Settlement Engine
+2. Database and CRUD Operations
 
-- Automatically calculates how much each member owes.
-- Identifies who needs to pay and who needs to receive money.
-- Uses a minimum-transfer settlement approach to reduce the number of transactions.
+- Firebase Realtime Database integration.
+- Full CRUD operations for trips, members, and expenses.
+- User-specific data isolation using Firebase UID.
+- Real-time synchronization using database listeners.
+- Database security rules for authenticated user access.
+- Migration of existing browser-local trip data to Firebase.
 
-4. Firebase Authentication
+3. Expense Management
 
-- Email and Password authentication.
-- Google Sign-In integration.
-- Protected application routes.
-- Logout functionality.
-- Authentication state shared across the application using React Context.
+- Equal, exact, and percentage-based expense splitting.
+- Dynamic balance calculation.
+- Minimum-transfer settlement algorithm.
+- Trip and member-level expense tracking.
 
-5. Firebase Realtime Database
+4. Public REST API
 
-- Stores trip and expense information in Firebase Realtime Database.
-- Supports full CRUD operations (Create, Read, Update, Delete).
-- Organizes data separately for each authenticated user.
-- Synchronizes changes in real time across signed-in sessions.
-- Includes database security rules to prevent users from accessing other users' data.
-- Imports existing browser-local trip data into the user's Firebase account on first connection.
+- External API integration using HTTP requests.
+- Asynchronous data fetching.
+- Loading, error, and empty-state handling.
 
-6. Public REST API Integration
+5. AI Chatbot
 
-- Integrates a public REST API to extend the application's functionality.
-- Fetches external data dynamically.
-- Includes loading, error, and empty states.
+- Google Gemini API integration through Google AI Studio.
+- LangChain for model interaction.
+- Next.js API route as the backend endpoint.
+- Contextual responses related to TallyGo.
+- Chat interface with message history.
+- API key management through environment variables.
 
-7. AI-Powered Chatbot
+System Architecture
 
-- Integrated Google Gemini API using Google AI Studio.
-- Uses LangChain for AI integration.
-- Implemented through a Next.js API route.
-- Provides a chatbot interface with message history.
-- Designed to answer questions relevant to the TallyGo application.
-- API keys are stored securely in environment variables and are not committed to GitHub.
+             User Interface
+                   |
+              Next.js App
+                   |
+          React Context API
+                   |
+       +-----------+-----------+
+       |           |           |
+   Firebase    Public API   Next.js API
+   Services                  Route
+       |                       |
+       |                  LangChain
+       |                       |
+       |                  Gemini API
+       |
+  Firebase Backend
+       |
+  +----+----------+
+  |               |
+Authentication  Realtime DB
 
-8. Additional Features
-
-- Active Trip HUD for quick trip information.
-- Browser notifications.
-- Responsive and reusable user interface components.
-
- Technology Stack
-
-Technology| Purpose
-Next.js| Frontend and application framework
-TypeScript| Type-safe development
-Tailwind CSS| Styling and responsive UI
-React Context API| Shared application and authentication state
-Firebase Authentication| User authentication
-Firebase Realtime Database| Real-time data storage
-Google Gemini API| AI chatbot
-LangChain| AI integration framework
-Public REST API| External data integration
-Git & GitHub| Version control and collaboration
-Render| Application deployment
-
- Database Structure
-
-TallyGo uses Firebase Realtime Database with user-specific data organization.
+Database Structure
 
 users/
   {uid}/
@@ -93,13 +89,13 @@ users/
         members/
         expenses/
 
-Each authenticated user has their own data under their Firebase UID.
+- Data is partitioned using the authenticated user's UID.
+- Firebase security rules enforce user-level access control.
+- Realtime listeners synchronize database updates across sessions.
 
-Database security rules restrict read and write access to the authenticated account's own data.
+Environment Configuration
 
- Environment Variables
-
-Create a ".env.local" file in the project root using ".env.example" as a reference.
+Create ".env.local" using ".env.example".
 
 NEXT_PUBLIC_FIREBASE_API_KEY=
 NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN=
@@ -111,111 +107,80 @@ NEXT_PUBLIC_FIREBASE_APP_ID=
 
 GEMINI_API_KEY=
 
-Important: Never commit ".env.local" or expose API keys in the source code.
+Never commit ".env.local" or expose secret API keys in the repository.
 
- Installation and Setup
+Installation and Execution
 
-Prerequisites
-
-- Node.js installed.
-- npm installed.
-- Firebase project configured.
-- Google Gemini API key.
-
-Steps
-
-1. Clone the repository
+1. Clone the Repository
 
 git clone <YOUR_GITHUB_REPOSITORY_URL>
-
-2. Navigate to the project directory
-
 cd TallyGo
 
-3. Install dependencies
+2. Install Dependencies
 
 npm install
 
-4. Configure environment variables
+3. Configure Environment Variables
 
-Copy ".env.example" to ".env.local" and add your Firebase configuration and Gemini API key.
+Copy ".env.example" to ".env.local" and configure Firebase and Gemini credentials.
 
-5. Run the development server
+4. Start Development Server
 
 npm run dev
 
-6. Open the application
+Application runs at "http://localhost:3000".
 
-Visit:
+Firebase Setup
 
-http://localhost:3000
+1. Create a Firebase project and register a web app.
+2. Enable Email/Password and Google authentication.
+3. Create a Realtime Database.
+4. Configure the database URL and Firebase credentials.
+5. Publish "database.rules.json".
+6. Add localhost and the deployed domain to authorized authentication domains.
 
- Firebase Configuration
+Deployment
 
-To configure Firebase:
+- Platform: Render
+- Source: GitHub repository
+- Environment: Render environment variables
+- Build: Next.js production build
 
-1. Create a Firebase project.
-2. Register a web application.
-3. Create a Firebase Realtime Database.
-4. Enable Email/Password and Google authentication providers.
-5. Add the Firebase configuration to ".env.local".
-6. Publish the provided "database.rules.json" security rules.
-7. Add localhost and the deployed application domain to Firebase Authentication's authorized domains.
+Live Application: [Insert Render URL]
 
- Deployment
+GitHub Repository: [Insert GitHub URL]
 
-TallyGo is deployed using Render, with the GitHub repository connected to the deployment service.
-
-- Source code is maintained in GitHub.
-- Environment variables are configured through the deployment environment settings.
-- Firebase and Gemini configurations are supplied through environment variables.
-- The deployed application can be accessed through the Render deployment URL.
-
-Live Application: [Insert your Render deployment link]
-
-GitHub Repository: [Insert your GitHub repository link]
-
- Project Milestones
+Development Milestones
 
 Milestone 1 – Planning and Foundation
 
-- Product assumptions documentation.
-- Design and implementation planning.
-- Design system and wireframes.
-- GitHub repository setup.
+- Product assumptions and design system.
+- Wireframes and UI planning.
+- Next.js application setup.
 - GitHub issues and task distribution.
-- Screenshots and implementation evidence.
-- Initial Next.js application development.
+- Initial implementation and reusable components.
 
-Milestone 2 – Full-Stack and AI Integration
+Milestone 2 – Full-Stack Integration
 
-- Firebase Authentication with Email/Password and Google Sign-In.
-- Firebase Realtime Database integration.
-- User-specific data storage and security rules.
-- Full CRUD functionality for trips and expenses.
+- Firebase Authentication.
+- Realtime Database and CRUD implementation.
 - Public REST API integration.
-- Google Gemini and LangChain chatbot.
-- Environment variable configuration.
+- Gemini and LangChain chatbot.
+- Environment configuration.
 - Deployment using Render.
 
- Team Collaboration
+Team Collaboration
 
-TallyGo was developed collaboratively by a team of two members.
+Developed by a team of two members using GitHub-based collaboration.
 
-Both members contributed to the implementation through GitHub, including:
-
-- Task distribution using GitHub Issues.
-- Feature development.
-- Meaningful commits.
-- Branch-based development and Pull Requests.
+- Issue-based task management.
+- Feature-specific development.
+- Branches and Pull Requests.
+- Meaningful commits from both contributors.
 - Integration and testing.
-
- Project Objective
-
-The main objective of TallyGo is to make group travel expense management simple, transparent, and efficient. By combining real-time database synchronization, automated expense settlements, and AI assistance, the application provides a convenient solution for managing shared trip finances.
 
 ---
 
 Project: TallyGo
 Sprint: Tech Sprint 2.0
-Category: Full-Stack Web Application with AI Integration
+Architecture: Full-Stack, Firebase-Backed, AI-Enabled Web Application
