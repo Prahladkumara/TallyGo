@@ -42,6 +42,7 @@ export default function LoginPage() {
     setSubmitting(true);
     try {
       await signInWithGoogle();
+      goToApp();
     } catch (authError) {
       setError(authError.message);
     } finally {

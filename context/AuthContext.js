@@ -14,7 +14,7 @@ import {
   GoogleAuthProvider,
   onAuthStateChanged,
   signInWithEmailAndPassword,
-  signInWithRedirect,
+  signInWithPopup,
   signOut,
 } from "firebase/auth";
 import { getFirebaseAuth } from "@/lib/firebase";
@@ -68,8 +68,10 @@ export function AuthProvider({ children }) {
     return credential;
   }, []);
 
-  const signInWithGoogle = useCallback(() => {
-    return signInWithRedirect(getFirebaseAuth(), new GoogleAuthProvider());
+  const signInWithGoogle = useCallback(async () => {
+    const credential = await signInWithPopup(getFirebaseAuth(), new GoogleAuthProvider());
+    setUser(credential.user);
+    return credential;
   }, []);
 
   const logOut = useCallback(async () => {
