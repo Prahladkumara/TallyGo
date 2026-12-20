@@ -14,7 +14,7 @@ Firebase Authentication provides email/password accounts, Google sign-in, protec
 
 Features: trips, members, equal/exact/percentage expense splits, balances, minimum-transfer settlement engine, active-trip HUD, and browser notifications.
 
-The chat assistant uses LangChain with Google Gemini. Set `GEMINI_API_KEY` in `.env.local` to a Google AI Studio API key; `GEMINI_MODEL` is optional and defaults to `gemini-2.5-flash`. Chat requests include summaries of saved trips and the full expenses for the open trip (or active trip on the home page). Do not send information in chat unless you are comfortable sharing that trip context with Google Gemini.
+The chat assistant uses LangChain with Google Gemini. Set `GEMINI_API_KEY` in `.env.local` to a Google AI Studio API key; `GEMINI_MODEL` is optional and defaults to `gemini-3.5-flash-lite`. Chat requests include summaries of saved trips and the full expenses for the open trip (or active trip on the home page). Do not send information in chat unless you are comfortable sharing that trip context with Google Gemini.
 
 ## Contributors
 
